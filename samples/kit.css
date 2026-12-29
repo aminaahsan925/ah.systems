@@ -1,0 +1,46 @@
+@font-face{font-family:Hanken;src:url(/ah.systems/fonts/hanken.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:Newsreader;src:url(/ah.systems/fonts/newsreader.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:CaslonC;src:url(/ah.systems/fonts/caslon-c.woff2);font-display:swap}
+@font-face{font-family:Familjen;src:url(/ah.systems/fonts/familjen.woff2);font-weight:400 700;font-display:swap}
+@font-face{font-family:Anybody;src:url(/ah.systems/fonts/anybody.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:PlexC;src:url(/ah.systems/fonts/plexc.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:PlexC;src:url(/ah.systems/fonts/plexc6.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:DMMono;src:url(/ah.systems/fonts/dmmono.woff2);font-display:swap}
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f6f4ef;--ink:#222;--dim:#6b665f;--line:#d9d4ca;--panel:#fff;--acc:#8b2e23;--on:#fff;--own:#efece4;--disp:Hanken;--r:6px}
+html,body{height:100%}
+body{font:15px/1.45 Hanken,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;min-height:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.strip{display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:12.5px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.strip b{font-weight:600}.strip span{color:var(--dim)}
+.swap{display:none;border:1px solid var(--line);border-radius:99px;padding:2px;flex:none}
+.swap button{padding:7px 13px;border-radius:99px}.swap [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.split{flex:1;display:grid;grid-template-columns:minmax(340px,5fr) 8fr;min-height:0}
+.split>section{padding:28px clamp(16px,2.4vw,36px) 40px;overflow:auto;max-height:calc(100vh - 38px)}
+.own{background:var(--own);border-left:1px solid var(--line)}
+.who{font-size:13px;color:var(--dim);margin-bottom:6px}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.08;letter-spacing:-.01em}
+h1{font-size:38px;margin-bottom:6px}h2{font-size:26px;margin:0 0 14px}h3{font-size:15px;font-weight:600;margin:22px 0 8px}
+p{max-width:60ch}.dim{color:var(--dim)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row>.g{flex:1;min-width:0}
+.go{background:var(--acc);color:var(--on);padding:13px 18px;border-radius:var(--r);width:100%;text-align:center;font-weight:600;margin-top:18px}
+.go[disabled]{opacity:.38;cursor:not-allowed}
+.in{width:100%;padding:11px 12px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r)}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);min-height:40px}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt[disabled]{color:var(--dim);text-decoration:line-through;background:none;cursor:not-allowed;opacity:.65}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow:auto}
+.tabs button{padding:8px 0 10px;color:var(--dim);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs [aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.ok{border:1px solid var(--line);background:var(--panel);padding:18px;border-radius:var(--r);margin-top:18px}
+.new{animation:nw 1.8s ease-out}@keyframes nw{from{background:color-mix(in srgb,var(--acc) 26%,var(--panel))}}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:13px}th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right}.link{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:860px){.swap{display:flex}.strip span{display:none}.split{display:block}.split>section{max-height:none;min-height:calc(100vh - 50px);border:0}
+body[data-v=c] .own,body[data-v=o] .cust{display:none}h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

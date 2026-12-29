@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Messy invoices to clean Excel, a sample by A&amp;H Systems</title><link rel=stylesheet href=/ah.systems/samples/kit.css><style>
+:root{--bg:#dcd9d0;--own:#fff;--ink:#22282a;--dim:#6a7274;--line:#cdd2d0;--panel:#fff;--acc:#256044;--disp:PlexC;--r:2px}
+h1,h2{font-weight:600;letter-spacing:-.02em}.pg{background:#fffef9;padding:20px;font:12.5px/1.65 DMMono;white-space:pre-wrap;margin:14px 0;box-shadow:0 1px 0 #b9b5a8;transform:rotate(-.5deg);width:100%;border:0;min-height:158px;resize:vertical;display:block}.pg:nth-of-type(2){transform:rotate(.6deg)}
+table{font:14px PlexC}th{background:#eef1ef;color:var(--ink);font-weight:600}th,td{border:1px solid var(--line);padding:7px 10px}td.q{background:#f7e6bd}tr{animation:rw .5s both}@keyframes rw{from{opacity:0}}
+.sw{overflow:auto}
+</style></head><body><script src=/ah.systems/samples/kit.js></script><script src=/ah.systems/samples/fflate.js></script><script>
+const { h, rs } = K; const { c, o, set } = K.mount('Before', 'After');
+let P = ['AL-NOOR TRADERS   inv # 4471\ndt: 03/12/26\nFlour 20kg    x 4   @3,150   12600\nsugar(50 kg) x1 @ 7,400 = 7400\nghee tin 16kg   2   6,850   13,700', 'City Packaging        Invoice 0092\n5-Dec-2026\nCake box 10in ....... 200 pcs   38/-   7600\nBUTTER PAPER   5 roll  420/-  2100\nribbon red  12  65/-  870'];
+let rows = null;
+const num = s => +s.replace(/[,/\-]/g, '');
+function parse(txt) {
+  const L = txt.split('\n').map(x => x.trim()).filter(Boolean), sup = L[0].replace(/\s*(inv(oice)?\b.*)$/i, '').trim().toLowerCase().replace(/(^|[\s-])\w/g, m => m.toUpperCase()), no = (L[0].match(/(\d{3,})\s*$/) || [])[1] || '';
+  let date = ''; const out = [];
+  for (const l of L.slice(1)) {
+    const d1 = l.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/), d2 = l.match(/(\d{1,2})-([A-Za-z]{3})-(\d{4})/);
+    if (d1) { date = `${d1[3].length === 2 ? '20' + d1[3] : d1[3]}-${d1[2].padStart(2, 0)}-${d1[1].padStart(2, 0)}`; continue; }
+    if (d2) { date = `${d2[3]}-${String('janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(d2[2].toLowerCase()) / 3 + 1).padStart(2, 0)}-${d2[1].padStart(2, 0)}`; continue; }
+    // the last three numbers on a line are quantity, rate, total; anything before them is the item
+    const m = [...l.matchAll(/\d[\d,]*(?:\/-)?/g)]; if (m.length < 3) continue; const [q, r, t] = m.slice(-3); let name = l.slice(0, q.index).replace(/[.x\s]+$/i, '').replace(/\s*\(\s*/g, ' ').replace(/\)/g, '').replace(/(\d+)\s*kg/i, '$1 kg').trim(); name = name[0].toUpperCase() + name.slice(1).toLowerCase();
+    const Q = num(q[0]), R = num(r[0]), T = num(t[0]); out.push([date, sup, no, name, Q, R, T, Q * R === T ? '' : `Check: ${Q} × ${R} is ${Q * R}`]);
+  } return out;
+}
+const HD = ['Date', 'Supplier', 'Invoice', 'Item', 'Qty', 'Rate', 'Total', 'Note'];
+function xlsx() {
+  const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), row = (r, i) => `<row r="${i + 1}">${r.map((v, k) => typeof v === 'number' ? `<c r="${'ABCDEFGH'[k]}${i + 1}"><v>${v}</v></c>` : `<c r="${'ABCDEFGH'[k]}${i + 1}" t="inlineStr"><is><t>${e(v)}</t></is></c>`).join('')}</row>`, X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', u = fflate.strToU8, N = 'http://schemas.openxmlformats.org/';
+  const z = fflate.zipSync({ '[Content_Types].xml': u(`${X}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`), '_rels/.rels': u(`${X}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`), 'xl/workbook.xml': u(`${X}<workbook xmlns="${N}spreadsheetml/2006/main" xmlns:r="${N}officeDocument/2006/relationships"><sheets><sheet name="Purchases" sheetId="1" r:id="rId1"/></sheets></workbook>`), 'xl/_rels/workbook.xml.rels': u(`${X}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`), 'xl/worksheets/sheet1.xml': u(`${X}<worksheet xmlns="${N}spreadsheetml/2006/main"><sheetData>${[HD, ...rows].map(row).join('')}</sheetData></worksheet>`) });
+  const a = h('a', { href: URL.createObjectURL(new Blob([z], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), download: 'sample-purchases.xlsx' }); a.click();
+}
+function draw() {
+  K.draw(o, rows ? [h('h2', {}, `${rows.length} rows, ${rs(rows.reduce((a, r) => a + r[6], 0))}`), h('p.dim', { style: 'margin-bottom:16px' }, rows.some(r => r[7]) ? 'One total does not add up. It is marked instead of quietly fixed.' : 'Every total adds up.'), h('div.sw', {}, h('table', {}, h('tr', {}, HD.map(x => h('th', {}, x))), rows.map((r, i) => h('tr', { style: `animation-delay:${i * .16}s` }, r.map((v, k) => h('td' + (r[7] && k > 5 ? '.q' : k > 3 && k < 7 ? '.n' : ''), {}, v)))))), h('button.go', { style: 'width:auto', onclick: xlsx }, 'Download the Excel file')] : [h('h2', {}, 'An empty sheet, for now'), h('p.dim', {}, 'Press Clean it up. The same rules run every time, on two invoices or two hundred.')]);
+}
+K.draw(c, [h('h1', {}, 'Two suppliers, two ways of writing'), h('p.dim', {}, 'Text as it comes out of the PDFs. Change it if you like.'), P.map((p, i) => h('textarea.pg', { 'aria-label': 'Invoice ' + (i + 1), oninput: e => P[i] = e.target.value }, p)), h('button.go', { id: 'clean', onclick: () => { rows = P.flatMap(parse); draw(); if (innerWidth < 860) set('o'); } }, 'Clean it up')]); draw();
+</script></body></html>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /ah.systems/samples/
+
+Sitemap: https://aminaahsan925.github.io/ah.systems/sitemap-index.xml
