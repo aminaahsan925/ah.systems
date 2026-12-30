@@ -33,7 +33,7 @@ p{max-width:60ch}.dim{color:var(--dim)}
 .opt{padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);min-height:40px}
 .opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .opt[disabled]{color:var(--dim);text-decoration:line-through;background:none;cursor:not-allowed;opacity:.65}
-.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow:auto}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow:auto hidden;padding-bottom:1px;scrollbar-width:none}
 .tabs button{padding:8px 0 10px;color:var(--dim);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs [aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
 .ok{border:1px solid var(--line);background:var(--panel);padding:18px;border-radius:var(--r);margin-top:18px}
