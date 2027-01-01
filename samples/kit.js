@@ -28,7 +28,7 @@ const K = (() => {
     const c = h('section.cust', { 'aria-label': cust + ' side' }), o = h('section.own', { 'aria-label': own + ' side' });
     const b = [h('button', { onclick: () => set('c') }, cust), h('button', { onclick: () => set('o') }, own)];
     const set = v => { document.body.dataset.v = v; b.forEach((x, i) => x.setAttribute('aria-pressed', String((i ? 'o' : 'c') === v))); scrollTo(0, 0); };
-    document.body.append(h('div.strip', {}, h('div', {}, h('b', {}, 'Sample system'), h('span', {}, '  Invented shop and invented data. Nothing you type is sent anywhere.')), h('div.swap', {}, b)), h('main.split', {}, c, o));
+    document.body.append(h('div.strip', {}, h('div', {}, h('b', {}, 'Sample system'), h('span', {}, '  Invented company and data. Nothing you type is sent anywhere.')), h('div.swap', {}, b)), h('main.split', {}, c, o));
     set(new URLSearchParams(location.search).get('view') === 'owner' ? 'o' : 'c'); return { c, o, set };
   };
   const opts = (list, cur, pick, dis = () => false, label = x => x) => h('div.opts', {}, list.map(x => h('button.opt', { 'aria-pressed': String(x === cur), disabled: !!dis(x), onclick: () => pick(x) }, label(x))));
