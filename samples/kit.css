@@ -43,4 +43,4 @@ th{text-align:left;font-weight:500;color:var(--dim);font-size:13px}th,td{padding
 .n{text-align:right}.link{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:860px){.swap{display:flex}.strip span{display:none}.split{display:block}.split>section{max-height:none;min-height:calc(100vh - 50px);border:0}
 body[data-v=c] .own,body[data-v=o] .cust{display:none}h1{font-size:32px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
