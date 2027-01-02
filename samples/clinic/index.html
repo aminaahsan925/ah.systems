@@ -1,0 +1,26 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Clinic booking and reminders, a sample by A&amp;H Systems</title><link rel=stylesheet href=/samples/kit.css><style>
+:root{--bg:#fff;--own:#eef4f3;--ink:#12302f;--dim:#557371;--line:#cfdedc;--acc:#0f5f5b;--disp:Familjen;--r:10px}
+h1,h2{font-weight:600}.sl{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.sl .opt{text-align:center;padding:9px 2px;font-size:14px}
+.tl{display:grid;grid-template-columns:74px 1fr;font-size:14px}.tl>*{border-top:1px solid var(--line);padding:9px 0;min-height:46px}.tl .t{color:var(--dim)}.bk{background:var(--acc);color:#fff;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;width:100%}.bk.new{animation:n2 1.6s}@keyframes n2{from{background:#e2a53b}}.free{color:var(--dim)}
+.msg{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+@media(max-width:420px){.sl{grid-template-columns:repeat(3,1fr)}}
+</style></head><body><script src=/samples/kit.js></script><script>
+const { h, t } = K; const SV = ['Check-up', 'Cleaning', 'Filling', 'Skin consultation'], SL = [600, 630, 660, 690, 720, 750, 840, 870, 900, 930, 960, 990];
+const db = K.state('clinic', { b: [{ d: 0, m: 600, who: 'Hina', s: 'Check-up' }, { d: 0, m: 690, who: 'Bilal', s: 'Filling' }, { d: 0, m: 900, who: 'Mrs Tariq', s: 'Cleaning' }, { d: 1, m: 630, who: 'Zoya', s: 'Skin consultation' }, { d: 1, m: 660, who: 'Hamza', s: 'Check-up' }, { d: 1, m: 870, who: 'Farah', s: 'Cleaning' }, { d: 2, m: 720, who: 'Imran', s: 'Filling' }], sent: [] });
+const ui = { s: SV[1], d: 1, m: null, od: 1, tab: 'Day', who: '', done: null }; const { c, o } = K.mount('Patient', 'Front desk');
+const taken = (d, m) => db.s.b.some(x => x.d === d && x.m === m);
+function cust() {
+  const go = h('button.go', { id: 'book', disabled: !(ui.m && ui.who.trim()), onclick: () => { if (taken(ui.d, ui.m)) return; const n = { d: ui.d, m: ui.m, who: ui.who.trim(), s: ui.s, fresh: 1 }; db.up(s => s.b.push(n)); ui.done = n; ui.od = ui.d; ui.tab = 'Day'; ui.m = null; ui.who = ''; cust(); own(); } }, ui.m ? 'Book ' + K.day(ui.d) + ', ' + t(ui.m) : 'Pick a time');
+  K.draw(c, [h('h1', {}, 'Book a visit'), h('p.dim', {}, 'Only times that are really free are shown.'), h('h3', {}, 'What for'), K.opts(SV, ui.s, x => { ui.s = x; cust(); }), h('h3', {}, 'Which day'), K.opts([0, 1, 2, 3], ui.d, x => { ui.d = x; ui.m = null; cust(); }, () => 0, x => x ? K.day(x) : 'Today'), h('h3', {}, 'What time'),
+    h('div.sl', {}, SL.map(m => h('button.opt', { 'data-m': m, 'aria-pressed': String(ui.m === m), disabled: taken(ui.d, m), onclick: () => { ui.m = m; cust(); } }, t(m)))), h('h3', {}, 'Your name'), h('input.in', { id: 'who', value: ui.who, oninput: e => { ui.who = e.target.value; go.disabled = !(ui.m && ui.who.trim()); } }), go,
+    ui.done && h('div.ok', { role: 'status' }, h('b', {}, 'You are booked.'), h('p', {}, ui.done.s + ', ' + K.day(ui.done.d) + ' at ' + t(ui.done.m) + '. You will get a reminder the evening before.'))]);
+}
+const rem = x => `Assalam o alaikum ${x.who}, this is a reminder of your ${x.s.toLowerCase()} on ${K.day(x.d)} at ${t(x.m)}. Reply 1 to confirm, 2 to change the time.`;
+function own() {
+  const L = db.s.b.filter(x => x.d === ui.od); let body;
+  if (ui.tab === 'Day') body = [K.opts([0, 1, 2, 3], ui.od, x => { ui.od = x; own(); }, () => 0, x => x ? K.day(x) : 'Today'), h('div.tl', { style: 'margin-top:16px' }, SL.flatMap(m => { const b = L.find(x => x.m === m); return [h('div.t', {}, t(m)), h('div', { style: b ? 'padding:3px 0' : '' }, b ? h('div.bk' + (b.fresh ? '.new' : ''), {}, h('b', {}, b.who), h('span', {}, b.s)) : h('span.free', {}, 'Free'))]; }))];
+  else body = [h('p.dim', { style: 'margin-bottom:14px' }, 'Tomorrow’s patients. In a live system these go out at 6 pm by themselves.'), db.s.b.filter(x => x.d === 1).sort((a, b) => a.m - b.m).map(x => h('div.msg', {}, h('b', {}, x.who + ', ' + t(x.m)), h('p', { style: 'margin:6px 0 8px' }, rem(x)), db.s.sent.includes(x.who + x.m) ? h('span.dim', {}, 'Marked as sent') : h('button.link', { onclick: () => db.up(s => s.sent.push(x.who + x.m)) }, 'Mark as sent')))];
+  K.draw(o, [h('h2', {}, L.length + (L.length === 1 ? ' patient, ' : ' patients, ') + (ui.od ? K.day(ui.od) : 'today')), K.tabs(['Day', 'Reminders'], ui.tab, x => { ui.tab = x; own(); }), ...[body].flat()]);
+}
+cust(); db.sub(own);
+</script></body></html>

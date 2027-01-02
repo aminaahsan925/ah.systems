@@ -1,0 +1,42 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>Bakery orders and costing, a sample by A&amp;H Systems</title><link rel=stylesheet href=/samples/kit.css><style>
+:root{--bg:#fbf8f1;--own:#f1eadc;--ink:#33201a;--dim:#7d6a5d;--line:#ddd0ba;--acc:#8e2a2a;--disp:CaslonC;--r:3px}
+h1{font-size:46px}h2{font-size:31px}.item b{font:400 21px/1.2 CaslonC}.st{display:flex;align-items:center;gap:2px}.st button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;text-align:center;background:var(--panel)}.st span{width:28px;text-align:center}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.tk{background:var(--panel);border-top:3px solid var(--acc);padding:12px;margin-bottom:10px;width:100%;display:block}.tk small{color:var(--dim);display:block}.tk ul{padding-left:16px;margin:6px 0}
+.pr{width:86px;padding:5px 7px;border:1px solid var(--line);text-align:right;background:var(--panel)}
+@media(max-width:560px){.cols{grid-template-columns:1fr;gap:4px}}
+</style></head><body><script src=/samples/kit.js></script><script>
+const { h, rs } = K;
+const ING = { flour: ['Flour', 'kg', 160], sugar: ['Sugar', 'kg', 150], butter: ['Butter', 'kg', 1900], eggs: ['Eggs', 'each', 28], cream: ['Cream', 'litre', 980], cocoa: ['Cocoa', 'kg', 3400], pack: ['Box', 'each', 45] };
+const ITEMS = [
+  { id: 'cake', n: 'Chocolate cake, 2 lb', p: 2400, r: { flour: .32, sugar: .36, butter: .22, eggs: 5, cream: .4, cocoa: .09, pack: 1 } },
+  { id: 'tea', n: 'Tea cake loaf', p: 750, r: { flour: .25, sugar: .18, butter: .12, eggs: 3, pack: 1 } },
+  { id: 'cream', n: 'Cream rolls, box of 6', p: 900, r: { flour: .28, sugar: .1, butter: .14, cream: .3, pack: 1 } },
+  { id: 'bis', n: 'Butter biscuits, half kg', p: 850, r: { flour: .25, sugar: .1, butter: .17, eggs: 1, pack: 1 } }];
+const T = ['11:00 am', '1:00 pm', '4:00 pm', '6:30 pm'];
+const db = K.state('bakery', { price: Object.fromEntries(Object.entries(ING).map(([k, v]) => [k, v[2]])), next: 24, orders: [
+  { no: 21, who: 'Sana', when: '1:00 pm', items: { cake: 1 }, msg: 'Happy birthday Ali', st: 0 }, { no: 22, who: 'Usman', when: '4:00 pm', items: { cream: 2, bis: 1 }, st: 1 }, { no: 23, who: 'Rabia', when: '11:00 am', items: { tea: 2 }, st: 2 }] });
+const ui = { cart: {}, when: T[2], tab: 'Orders', last: null };
+const { c, o } = K.mount('Customer', 'Owner');
+const tot = i => Object.entries(i).reduce((a, [k, q]) => a + ITEMS.find(x => x.id === k).p * q, 0);
+const cost = it => Object.entries(it.r).reduce((a, [k, q]) => a + (+db.s.price[k] || 0) * q, 0);
+let form = { who: '', msg: '' };
+function cust() {
+  const n = Object.values(ui.cart).reduce((a, b) => a + b, 0);
+  K.draw(c, [h('h1', {}, 'Order for pickup'), h('p.dim', {}, 'Baked the same day. Pay when you collect.'), h('div', { style: 'margin-top:18px' }, ITEMS.map(x => h('div.row.item', {}, h('div.g', {}, h('b', {}, x.n), h('div.dim', {}, rs(x.p))),
+    h('div.st', {}, h('button', { 'aria-label': 'One less ' + x.n, onclick: () => { ui.cart[x.id] = Math.max(0, (ui.cart[x.id] || 0) - 1); if (!ui.cart[x.id]) delete ui.cart[x.id]; cust(); } }, '−'), h('span', {}, ui.cart[x.id] || 0), h('button', { id: 'add-' + x.id, 'aria-label': 'One more ' + x.n, onclick: () => { ui.cart[x.id] = (ui.cart[x.id] || 0) + 1; cust(); } }, '+'))))),
+    ui.cart.cake && h('div', {}, h('h3', {}, 'Words on the cake'), h('input.in', { id: 'msg', maxlength: 40, value: form.msg, oninput: e => form.msg = e.target.value })),
+    h('h3', {}, 'Collect today at'), K.opts(T, ui.when, x => { ui.when = x; cust(); }), h('h3', {}, 'Your name'), h('input.in', { id: 'who', value: form.who, oninput: e => { form.who = e.target.value; go.disabled = !(n && form.who.trim()); } })]);
+  const go = h('button.go', { id: 'place', disabled: !(n && form.who.trim()), onclick: () => { const no = db.s.next; db.up(s => { s.orders.unshift({ no, who: form.who.trim(), when: ui.when, items: ui.cart, msg: ui.cart.cake ? form.msg : '', st: 0, fresh: 1 }); s.next++; }); ui.last = { no, when: ui.when }; ui.cart = {}; form = { who: '', msg: '' }; ui.tab = 'Orders'; cust(); own(); } }, n ? 'Place order, ' + rs(tot(ui.cart)) : 'Choose something first');
+  c.append(go); if (ui.last) c.append(h('div.ok', { role: 'status' }, h('b', {}, 'Order ' + ui.last.no + ' is in.'), h('p', {}, 'Collect it today at ' + ui.last.when + '. The bakery can already see it.')));
+}
+function own() {
+  const s = db.s, S = ['New', 'Baking', 'Ready']; let body;
+  if (ui.tab === 'Orders') body = h('div.cols', {}, S.map((nm, i) => h('div', {}, h('h3', { style: 'margin-top:0' }, nm + '  ' + s.orders.filter(x => x.st === i).length), s.orders.filter(x => x.st === i).map(x => { const e = h('button.tk' + (x.fresh ? '.new' : ''), { 'data-no': x.no, onclick: () => db.up(() => { x.st++; delete x.fresh; }) }, h('b', {}, x.no + '  ' + x.who), h('small', {}, 'Today, ' + x.when), h('ul', {}, Object.entries(x.items).map(([k, q]) => h('li', {}, q + ' × ' + ITEMS.find(y => y.id === k).n))), x.msg && h('small', {}, 'Write: ' + x.msg), h('span.link', {}, ['Start baking', 'Mark ready', 'Collected'][i])); return e; }))));
+  if (ui.tab === 'Costing') body = h('div', {}, h('p.dim', {}, 'Change what you paid for an ingredient. Every item updates.'), h('table', { style: 'margin:14px 0 26px' }, h('tr', {}, ['Item', 'Costs you', 'You sell at', 'Left over'].map((x, i) => h('th' + (i ? '.n' : ''), {}, x))), ITEMS.map(x => h('tr', {}, h('td', {}, x.n), h('td.n', {}, rs(cost(x))), h('td.n', {}, rs(x.p)), h('td.n', { style: (x.p - cost(x)) / x.p < .4 ? 'color:var(--acc);font-weight:600' : '' }, rs(x.p - cost(x)) + '  (' + Math.round((x.p - cost(x)) / x.p * 100) + '%)')))),
+    h('table', {}, h('tr', {}, h('th', {}, 'Ingredient'), h('th', {}, 'Unit'), h('th.n', {}, 'Price you pay, Rs')), Object.entries(ING).map(([k, v]) => h('tr', {}, h('td', {}, v[0]), h('td', {}, v[1]), h('td.n', {}, h('input.pr', { id: 'p-' + k, 'aria-label': v[0] + ' price', type: 'text', inputmode: 'numeric', value: s.price[k], oninput: e => db.up(d => d.price[k] = e.target.value) }))))));
+  if (ui.tab === 'What to buy') { const need = {}; s.orders.filter(x => x.st < 1).forEach(x => Object.entries(x.items).forEach(([k, q]) => Object.entries(ITEMS.find(y => y.id === k).r).forEach(([g, a]) => need[g] = (need[g] || 0) + a * q))); body = h('div', {}, h('p.dim', {}, 'For orders not started yet.'), h('table', { style: 'margin-top:12px' }, Object.entries(need).map(([g, a]) => h('tr', {}, h('td', {}, ING[g][0]), h('td.n', {}, +a.toFixed(2) + ' ' + ING[g][1]), h('td.n', {}, rs(a * (+s.price[g] || 0))))))); }
+  const live = s.orders.filter(x => x.st < 3);
+  K.draw(o, [h('h2', {}, 'Today: ' + live.length + ' orders, ' + rs(live.reduce((a, x) => a + tot(x.items), 0))), K.tabs(['Orders', 'Costing', 'What to buy'], ui.tab, x => { ui.tab = x; own(); }), body]);
+}
+cust(); db.sub(own);
+</script></body></html>
